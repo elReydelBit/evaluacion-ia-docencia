@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación IA aplicada a la docencia</title>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background-color: #161b22;
+            border-bottom: 1px solid #30363d;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            color: #58a6ff;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            background-color: #161b22;
+            border-bottom: 1px solid #30363d;
+            padding: 1rem 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #21262d;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #238636, #2ea043);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #8b949e;
+            text-align: center;
+        }
+
+        /* ===== LAYOUT PRINCIPAL ===== */
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #58a6ff;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: #8b949e;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* ===== FORMULARIOS ===== */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #c9d1d9;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #6e7681;
+        }
+
+        .required {
+            color: #f85149;
+        }
+
+        /* ===== BOTONES ===== */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: #238636;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #2ea043;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(46, 160, 67, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #30363d;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== ALERTAS ===== */
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-error {
+            background-color: rgba(248, 81, 73, 0.1);
+            border-color: #f85149;
+            color: #ffa198;
+        }
+
+        .alert-success {
+            background-color: rgba(46, 160, 67, 0.1);
+            border-color: #2ea043;
+            color: #7ee787;
+        }
+
+        .alert-info {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-color: #58a6ff;
+            color: #79c0ff;
+        }
+
+        /* ===== SECCIÓN OCULTA ===== */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.25rem;
+            }
+
+            .container {
+                margin: 1rem auto;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* ===== ESTILOS ESPECÍFICOS PARA PREGUNTAS ===== */
+        .question-card {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            color: #58a6ff;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-text {
+            color: #c9d1d9;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background-color: #1c2128;
+            border-color: #58a6ff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 0.75rem;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            color: #c9d1d9;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #6e7681;
+            font-size: 0.875rem;
+            border-top: 1px solid #30363d;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <h1>📊 Evaluación IA aplicada a la docencia</h1>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">Paso 1 de 3: Identificación</div>
+    </div>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+
+        <!-- ===== SECCIÓN 1: IDENTIFICACIÓN ===== -->
+        <section id="section-identificacion" class="section active">
+            <div class="card">
+                <h2>👤 Identificación</h2>
+                <p>Por favor, introduce tus datos para comenzar la evaluación. Esta información nos ayudará a personalizar tu experiencia y enviar los resultados.</p>
+                
+                <div class="alert alert-info">
+                    <strong>ℹ️ Privacidad:</strong> Tus datos solo se utilizarán para el envío de resultados de esta evaluación.
+                </div>
+
+                <form id="form-identificacion">
+                    <div class="form-group">
+                        <label for="nombre">
+                            Nombre completo <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="nombre" 
+                            name="nombre" 
+                            placeholder="Ej: Juan Pérez García"
+                            required
+                            minlength="3"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">
+                            Correo electrónico <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="Ej: juan.perez@ejemplo.com"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Comenzar evaluación →
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== AQUÍ SE PEGARÁ LA PARTE 2 (EXAMEN) ===== -->
+<!-- ===== SECCIÓN 2: EXAMEN DE AUTOEVALUACIÓN ===== -->
+        <section id="section-examen" class="section">
+            <div class="card">
+                <h2>📝 Examen de Autoevaluación</h2>
+                <p>Responde a las siguientes 10 preguntas sobre el contenido de la sesión. Al finalizar, podrás ver tu puntuación y las respuestas correctas.</p>
+                
+                <div class="alert alert-info">
+                    <strong>ℹ️ Instrucciones:</strong> Lee cada pregunta cuidadosamente y selecciona la respuesta que consideres correcta.
+                </div>
+
+                <form id="form-examen">
+                    
+                    <!-- PREGUNTA 1: Historia IA -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 1 de 10</div>
+                        <div class="question-text">¿En qué año se celebró la conferencia de Dartmouth donde nació oficialmente el término "Inteligencia Artificial"?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q1a" name="q1" value="a" required>
+                                <label for="q1a">1950</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1b" name="q1" value="b">
+                                <label for="q1b">1956</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1c" name="q1" value="c">
+                                <label for="q1c">1965</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1d" name="q1" value="d">
+                                <label for="q1d">1943</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 2: Historia IA -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 2 de 10</div>
+                        <div class="question-text">¿Qué hito importante en la historia de la IA ocurrió en 1997?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q2a" name="q2" value="a" required>
+                                <label for="q2a">Se creó el primer Perceptrón</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2b" name="q2" value="b">
+                                <label for="q2b">Deep Blue venció al campeón mundial de ajedrez</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2c" name="q2" value="c">
+                                <label for="q2c">Se lanzó ChatGPT</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2d" name="q2" value="d">
+                                <label for="q2d">Se inventó ENIAC</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 3: Tipos de IA -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 3 de 10</div>
+                        <div class="question-text">¿Qué tipo de IA describe mejor el estado actual de la tecnología (ChatGPT, Claude, etc.)?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q3a" name="q3" value="a" required>
+                                <label for="q3a">ANI (Inteligencia Artificial Estrecha)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q3b" name="q3" value="b">
+                                <label for="q3b">AGI (Inteligencia Artificial General)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q3c" name="q3" value="c">
+                                <label for="q3c">ASI (Superinteligencia Artificial)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q3d" name="q3" value="d">
+                                <label for="q3d">Ninguna de las anteriores</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 4: Tipos de IA -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 4 de 10</div>
+                        <div class="question-text">Verdadero o Falso: La ASI (Superinteligencia Artificial) es capaz de superar al ser humano en todos los ámbitos.</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q4a" name="q4" value="a" required>
+                                <label for="q4a">Verdadero</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q4b" name="q4" value="b">
+                                <label for="q4b">Falso</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 5: Prompting -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 5 de 10</div>
+                        <div class="question-text">¿Cuál de los siguientes NO es uno de los principios básicos del prompting eficaz?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q5a" name="q5" value="a" required>
+                                <label for="q5a">Especificidad</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q5b" name="q5" value="b">
+                                <label for="q5b">Contexto</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q5c" name="q5" value="c">
+                                <label for="q5c">Ambigüedad</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q5d" name="q5" value="d">
+                                <label for="q5d">Iteración</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 6: Prompting -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 6 de 10</div>
+                        <div class="question-text">¿Cuál de los siguientes prompts es MÁS efectivo según los principios de prompting?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q6a" name="q6" value="a" required>
+                                <label for="q6a">"Explícame la energía solar"</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q6b" name="q6" value="b">
+                                <label for="q6b">"Resume en 150 palabras cómo funciona la energía solar fotovoltaica para un público adulto sin formación técnica"</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q6c" name="q6" value="c">
+                                <label for="q6c">"Háblame de energía"</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q6d" name="q6" value="d">
+                                <label for="q6d">"¿Qué es la energía?"</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 7: Ciberseguridad -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 7 de 10</div>
+                        <div class="question-text">Según los principios de ciberseguridad, ¿qué tipo de información NO debes compartir con una IA?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q7a" name="q7" value="a" required>
+                                <label for="q7a">Preguntas generales sobre un tema</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q7b" name="q7" value="b">
+                                <label for="q7b">Datos personales (DNI, contraseñas, teléfonos)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q7c" name="q7" value="c">
+                                <label for="q7c">Conceptos que quieres entender</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q7d" name="q7" value="d">
+                                <label for="q7d">Borradores de textos</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 8: Ciberseguridad -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 8 de 10</div>
+                        <div class="question-text">Verdadero o Falso: La IA puede "alucinar" (inventar datos que parecen reales pero son falsos), por lo que siempre debes verificar información importante.</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q8a" name="q8" value="a" required>
+                                <label for="q8a">Verdadero</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q8b" name="q8" value="b">
+                                <label for="q8b">Falso</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 9: Marco Legal -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 9 de 10</div>
+                        <div class="question-text">Según el marco legal presentado, ¿cuál de estas afirmaciones es CORRECTA?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q9a" name="q9" value="a" required>
+                                <label for="q9a">Puedo usar cualquier IA sin validación institucional</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q9b" name="q9" value="b">
+                                <label for="q9b">El contenido 100% generado por IA no tiene derechos de autor</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q9c" name="q9" value="c">
+                                <label for="q9c">Puedo delegar calificaciones finales a la IA</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q9d" name="q9" value="d">
+                                <label for="q9d">No necesito declarar cuando uso IA en mis trabajos</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA 10: IA vs Agentes -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 10 de 10</div>
+                        <div class="question-text">¿Cuál es la principal diferencia entre usar una herramienta de IA y crear un agente educativo?</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q10a" name="q10" value="a" required>
+                                <label for="q10a">Los agentes son más lentos que las herramientas de IA</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10b" name="q10" value="b">
+                                <label for="q10b">Los agentes están pensados para ser compartibles y trabajar en contextos específicos</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10c" name="q10" value="c">
+                                <label for="q10c">No hay ninguna diferencia real</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10d" name="q10" value="d">
+                                <label for="q10d">Los agentes solo funcionan offline</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Finalizar examen y ver resultados →
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== AQUÍ SE PEGARÁ LA PARTE 3 (EVALUACIÓN SEMÁFORO) ===== -->
+        <!-- ===== SECCIÓN 3: EVALUACIÓN DE SATISFACCIÓN (SEMÁFORO) ===== -->
+        <section id="section-semaforo" class="section">
+            <div class="card">
+                <h2>🚦 Evaluación de Satisfacción</h2>
+                <p>Por favor, valora tu experiencia en esta sesión formativa utilizando el sistema semáforo.</p>
+                
+                <div class="alert alert-info">
+                    <strong>ℹ️ Sistema Semáforo:</strong><br>
+                    🔴 <strong>Rojo:</strong> Necesita mejora significativa<br>
+                    🟡 <strong>Amarillo:</strong> Aceptable, con margen de mejora<br>
+                    🟢 <strong>Verde:</strong> Excelente, cumplió expectativas
+                </div>
+
+                <form id="form-semaforo">
+                    
+                    <!-- PREGUNTA SEMÁFORO 1 -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 1 de 3</div>
+                        <div class="question-text">¿Cómo valoras el ritmo de la sesión?</div>
+                        <div class="options semaforo-options">
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s1-rojo" name="semaforo1" value="rojo" required>
+                                <label for="s1-rojo">
+                                    <span class="semaforo-emoji">🔴</span>
+                                    <span class="semaforo-text">Muy rápido o muy lento</span>
+                                </label>
+                            </div>
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s1-amarillo" name="semaforo1" value="amarillo">
+                                <label for="s1-amarillo">
+                                    <span class="semaforo-emoji">🟡</span>
+                                    <span class="semaforo-text">Aceptable, podría mejorar</span>
+                                </label>
+                            </div>
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s1-verde" name="semaforo1" value="verde">
+                                <label for="s1-verde">
+                                    <span class="semaforo-emoji">🟢</span>
+                                    <span class="semaforo-text">Perfecto, muy adecuado</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA SEMÁFORO 2 -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 2 de 3</div>
+                        <div class="question-text">¿Lograste crear tu agente educativo?</div>
+                        <div class="options semaforo-options">
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s2-rojo" name="semaforo2" value="rojo" required>
+                                <label for="s2-rojo">
+                                    <span class="semaforo-emoji">🔴</span>
+                                    <span class="semaforo-text">No, tuve muchas dificultades</span>
+                                </label>
+                            </div>
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s2-amarillo" name="semaforo2" value="amarillo">
+                                <label for="s2-amarillo">
+                                    <span class="semaforo-emoji">🟡</span>
+                                    <span class="semaforo-text">Parcialmente, con ayuda</span>
+                                </label>
+                            </div>
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s2-verde" name="semaforo2" value="verde">
+                                <label for="s2-verde">
+                                    <span class="semaforo-emoji">🟢</span>
+                                    <span class="semaforo-text">Sí, completamente funcional</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTA SEMÁFORO 3 -->
+                    <div class="question-card">
+                        <div class="question-number">Pregunta 3 de 3</div>
+                        <div class="question-text">¿Qué tan aplicable es lo aprendido a tu práctica docente?</div>
+                        <div class="options semaforo-options">
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s3-rojo" name="semaforo3" value="rojo" required>
+                                <label for="s3-rojo">
+                                    <span class="semaforo-emoji">🔴</span>
+                                    <span class="semaforo-text">Poco aplicable</span>
+                                </label>
+                            </div>
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s3-amarillo" name="semaforo3" value="amarillo">
+                                <label for="s3-amarillo">
+                                    <span class="semaforo-emoji">🟡</span>
+                                    <span class="semaforo-text">Moderadamente aplicable</span>
+                                </label>
+                            </div>
+                            <div class="option semaforo-option">
+                                <input type="radio" id="s3-verde" name="semaforo3" value="verde">
+                                <label for="s3-verde">
+                                    <span class="semaforo-emoji">🟢</span>
+                                    <span class="semaforo-text">Muy aplicable, lo usaré</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Enviar evaluación final →
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 4: RESULTADOS Y CORRECCIÓN ===== -->
+        <section id="section-resultados" class="section">
+            <div class="card">
+                <h2>✅ Resultados de tu Evaluación</h2>
+                
+                <div id="resultado-nota" class="alert alert-success">
+                    <!-- Se llenará dinámicamente con JavaScript -->
+                </div>
+
+                <h3 style="color: #58a6ff; margin-top: 2rem; margin-bottom: 1rem;">📊 Corrección Detallada</h3>
+                <div id="correccion-detallada">
+                    <!-- Se llenará dinámicamente con JavaScript -->
+                </div>
+
+                <h3 style="color: #58a6ff; margin-top: 2rem; margin-bottom: 1rem;">🚦 Tu Evaluación de Satisfacción</h3>
+                <div id="semaforo-resumen">
+                    <!-- Se llenará dinámicamente con JavaScript -->
+                </div>
+
+                <div class="alert alert-info" style="margin-top: 2rem;">
+                    <strong>📧 Evaluación terminada</strong><br>
+                    Esperamos que hayas disfrutado de la sesión futuro Docente.
+                </div>
+
+                <button id="btn-enviar-email" class="btn btn-primary" style="margin-top: 1rem;">
+                    📧 Enviar resultados por email
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>Evaluación IA aplicada a la docencia - 2025</p>
+        <p>Sesión formativa MF1001_3 (CdP IFCT0019)</p>
+    </div>
+
+    <!-- ===== AQUÍ SE PEGARÁ LA PARTE 4 (JAVASCRIPT COMPLETO) ===== -->
+    <!-- CARGAR LIBRERÍA EMAILJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <script>
+        // ===== INICIALIZAR EMAILJS =====
+        (function(){
+            emailjs.init("WGhNZ7yF7NfNg1NP9"); // Tu Public Key
+        })();
+
+        // ===== VARIABLES GLOBALES =====
+        let userData = {
+            nombre: '',
+            email: '',
+            timestamp: null,
+            timestampFin: null,
+            examenRespuestas: {},
+            semaforoRespuestas: {},
+            nota: 0,
+            preguntasFalladas: []
+        };
+
+        let hasCompletedEvaluation = false;
+        let hasEnteredPage = false;
+
+        // ===== RESPUESTAS CORRECTAS DEL EXAMEN =====
+        const respuestasCorrectas = {
+            q1: 'b',  // 1956
+            q2: 'b',  // Deep Blue
+            q3: 'a',  // ANI
+            q4: 'a',  // Verdadero (ASI supera humanos)
+            q5: 'c',  // Ambigüedad NO es principio
+            q6: 'b',  // Prompt específico
+            q7: 'b',  // Datos personales NO compartir
+            q8: 'a',  // Verdadero (alucinaciones)
+            q9: 'b',  // Contenido 100% IA sin derechos
+            q10: 'b'  // Agentes compartibles
+        };
+
+        // ===== EXPLICACIONES DE RESPUESTAS =====
+        const explicaciones = {
+            q1: {
+                pregunta: '¿En qué año se celebró la conferencia de Dartmouth donde nació oficialmente el término "Inteligencia Artificial"?',
+                correcta: 'b',
+                textoCorrecta: '1956',
+                explicacion: 'La conferencia de Dartmouth se celebró en 1956, donde John McCarthy acuñó el término "Inteligencia Artificial".'
+            },
+            q2: {
+                pregunta: '¿Qué hito importante en la historia de la IA ocurrió en 1997?',
+                correcta: 'b',
+                textoCorrecta: 'Deep Blue venció al campeón mundial de ajedrez',
+                explicacion: 'En 1997, Deep Blue de IBM venció a Garry Kasparov, campeón mundial de ajedrez.'
+            },
+            q3: {
+                pregunta: '¿Qué tipo de IA describe mejor el estado actual de la tecnología (ChatGPT, Claude, etc.)?',
+                correcta: 'a',
+                textoCorrecta: 'ANI (Inteligencia Artificial Estrecha)',
+                explicacion: 'Las IAs actuales como ChatGPT y Claude son ANI, diseñadas para tareas específicas, no para propósito general.'
+            },
+            q4: {
+                pregunta: 'Verdadero o Falso: La ASI (Superinteligencia Artificial) es capaz de superar al ser humano en todos los ámbitos.',
+                correcta: 'a',
+                textoCorrecta: 'Verdadero',
+                explicacion: 'Por definición, la ASI (Superinteligencia Artificial) es capaz de superar al ser humano en todos los ámbitos, aunque aún no existe.'
+            },
+            q5: {
+                pregunta: '¿Cuál de los siguientes NO es uno de los principios básicos del prompting eficaz?',
+                correcta: 'c',
+                textoCorrecta: 'Ambigüedad',
+                explicacion: 'La ambigüedad NO es un principio del prompting eficaz. Los principios son: especificidad, contexto, formato, iteración, ejemplos y recursos adicionales.'
+            },
+            q6: {
+                pregunta: '¿Cuál de los siguientes prompts es MÁS efectivo según los principios de prompting?',
+                correcta: 'b',
+                textoCorrecta: 'Resume en 150 palabras cómo funciona la energía solar fotovoltaica para un público adulto sin formación técnica',
+                explicacion: 'Este prompt es específico (150 palabras), tiene contexto (público adulto sin formación técnica) y formato claro (resumen).'
+            },
+            q7: {
+                pregunta: 'Según los principios de ciberseguridad, ¿qué tipo de información NO debes compartir con una IA?',
+                correcta: 'b',
+                textoCorrecta: 'Datos personales (DNI, contraseñas, teléfonos)',
+                explicacion: 'Nunca debes compartir datos personales sensibles como DNI, contraseñas o información privada con IAs.'
+            },
+            q8: {
+                pregunta: 'Verdadero o Falso: La IA puede "alucinar" (inventar datos que parecen reales pero son falsos), por lo que siempre debes verificar información importante.',
+                correcta: 'a',
+                textoCorrecta: 'Verdadero',
+                explicacion: 'Las IAs pueden generar "alucinaciones", es decir, información que parece real pero es falsa. Siempre verifica datos importantes.'
+            },
+            q9: {
+                pregunta: 'Según el marco legal presentado, ¿cuál de estas afirmaciones es CORRECTA?',
+                correcta: 'b',
+                textoCorrecta: 'El contenido 100% generado por IA no tiene derechos de autor',
+                explicacion: 'Según el marco legal actual, el contenido 100% generado por IA no tiene derechos de autor.'
+            },
+            q10: {
+                pregunta: '¿Cuál es la principal diferencia entre usar una herramienta de IA y crear un agente educativo?',
+                correcta: 'b',
+                textoCorrecta: 'Los agentes están pensados para ser compartibles y trabajar en contextos específicos',
+                explicacion: 'Los agentes son diseñados para ser compartibles y trabajar en contextos específicos, mientras que las herramientas de IA son más personales.'
+            }
+        };
+
+        // ===== TEXTOS PARA SEMÁFORO =====
+        const semaforoTextos = {
+            semaforo1: 'Ritmo de la sesión',
+            semaforo2: 'Logro crear agente educativo',
+            semaforo3: 'Aplicabilidad a práctica docente'
+        };
+
+        const semaforoEmojis = {
+            rojo: '🔴',
+            amarillo: '🟡',
+            verde: '🟢'
+        };
+
+        // ===== FUNCIONES DE NAVEGACIÓN =====
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar la sección solicitada
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Actualizar barra de progreso
+            updateProgressBar(sectionId);
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateProgressBar(sectionId) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            let percentage = 0;
+            let text = '';
+            
+            switch(sectionId) {
+                case 'section-identificacion':
+                    percentage = 0;
+                    text = 'Paso 1 de 3: Identificación';
+                    break;
+                case 'section-examen':
+                    percentage = 33;
+                    text = 'Paso 2 de 3: Examen de Autoevaluación';
+                    break;
+                case 'section-semaforo':
+                    percentage = 66;
+                    text = 'Paso 3 de 3: Evaluación de Satisfacción';
+                    break;
+                case 'section-resultados':
+                    percentage = 100;
+                    text = '✅ Evaluación Completada';
+                    break;
+            }
+            
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = text;
+        }
+
+        // ===== FORMULARIO DE IDENTIFICACIÓN =====
+        document.getElementById('form-identificacion').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Guardar datos del usuario
+            userData.nombre = document.getElementById('nombre').value.trim();
+            userData.email = document.getElementById('email').value.trim();
+            userData.timestamp = new Date().toLocaleString('es-ES');
+            
+            // Marcar que entró a la página
+            hasEnteredPage = true;
+            
+            // Ir a la siguiente sección
+            showSection('section-examen');
+        });
+
+        // ===== FORMULARIO DE EXAMEN =====
+        document.getElementById('form-examen').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Guardar respuestas del examen
+            for (let i = 1; i <= 10; i++) {
+                const questionName = 'q' + i;
+                const selectedAnswer = document.querySelector(`input[name="${questionName}"]:checked`);
+                if (selectedAnswer) {
+                    userData.examenRespuestas[questionName] = selectedAnswer.value;
+                }
+            }
+            
+            // Calcular nota y preguntas falladas
+            calcularNota();
+            
+            // Ir a la siguiente sección
+            showSection('section-semaforo');
+        });
+
+        // ===== FORMULARIO DE SEMÁFORO =====
+        document.getElementById('form-semaforo').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Guardar respuestas del semáforo
+            for (let i = 1; i <= 3; i++) {
+                const semaforoName = 'semaforo' + i;
+                const selectedAnswer = document.querySelector(`input[name="${semaforoName}"]:checked`);
+                if (selectedAnswer) {
+                    userData.semaforoRespuestas[semaforoName] = selectedAnswer.value;
+                }
+            }
+            
+            // Marcar timestamp de finalización
+            userData.timestampFin = new Date().toLocaleString('es-ES');
+            
+            // Marcar como completado
+            hasCompletedEvaluation = true;
+            
+            // Mostrar resultados
+            mostrarResultados();
+            
+            // ENVIAR EMAIL AUTOMÁTICAMENTE (SIN INTERVENCIÓN DEL USUARIO)
+            enviarEmailAutomatico();
+            
+            // Ir a la sección de resultados
+            showSection('section-resultados');
+        });
+
+        // ===== CALCULAR NOTA =====
+        function calcularNota() {
+            let aciertos = 0;
+            userData.preguntasFalladas = [];
+            
+            for (let i = 1; i <= 10; i++) {
+                const questionName = 'q' + i;
+                const respuestaUsuario = userData.examenRespuestas[questionName];
+                const respuestaCorrecta = respuestasCorrectas[questionName];
+                
+                if (respuestaUsuario === respuestaCorrecta) {
+                    aciertos++;
+                } else {
+                    userData.preguntasFalladas.push({
+                        numero: i,
+                        pregunta: explicaciones[questionName].pregunta,
+                        respuestaUsuario: respuestaUsuario,
+                        respuestaCorrecta: respuestaCorrecta,
+                        textoCorrecta: explicaciones[questionName].textoCorrecta,
+                        explicacion: explicaciones[questionName].explicacion
+                    });
+                }
+            }
+            
+            userData.nota = aciertos;
+        }
+
+        // ===== MOSTRAR RESULTADOS =====
+        function mostrarResultados() {
+            // Mostrar nota
+            const resultadoNota = document.getElementById('resultado-nota');
+            const porcentaje = (userData.nota / 10) * 100;
+            let emoji = '✅';
+            let mensaje = 'Excelente';
+            
+            if (porcentaje < 50) {
+                emoji = '❌';
+                mensaje = 'Necesitas repasar';
+            } else if (porcentaje < 70) {
+                emoji = '⚠️';
+                mensaje = 'Aprobado, pero puedes mejorar';
+            } else if (porcentaje < 90) {
+                emoji = '👍';
+                mensaje = 'Buen trabajo';
+            }
+            
+            resultadoNota.innerHTML = `
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">${emoji}</div>
+                <div style="font-size: 1.5rem; font-weight: 600;">Puntuación: ${userData.nota}/10 (${porcentaje}%)</div>
+                <div style="margin-top: 0.5rem;">${mensaje}</div>
+            `;
+            
+            // Mostrar corrección detallada
+            const correccionDetallada = document.getElementById('correccion-detallada');
+            
+            if (userData.preguntasFalladas.length === 0) {
+                correccionDetallada.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>🎉 ¡Perfecto! Has respondido todas las preguntas correctamente.</strong>
+                    </div>
+                `;
+            } else {
+                let html = `<div style="color: #8b949e; margin-bottom: 1rem;">Has fallado ${userData.preguntasFalladas.length} pregunta(s). Aquí está la corrección:</div>`;
+                
+                userData.preguntasFalladas.forEach(pregunta => {
+                    html += `
+                        <div class="question-card" style="border-left: 3px solid #f85149;">
+                            <div style="color: #f85149; font-weight: 600; margin-bottom: 0.5rem;">
+                                ❌ Pregunta ${pregunta.numero}
+                            </div>
+                            <div style="margin-bottom: 1rem; color: #c9d1d9;">
+                                ${pregunta.pregunta}
+                            </div>
+                            <div style="margin-bottom: 0.5rem;">
+                                <strong style="color: #2ea043;">✅ Respuesta correcta:</strong> ${pregunta.textoCorrecta}
+                            </div>
+                            <div style="color: #8b949e; font-size: 0.9rem; padding: 0.75rem; background-color: #161b22; border-radius: 4px; margin-top: 0.5rem;">
+                                💡 ${pregunta.explicacion}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                correccionDetallada.innerHTML = html;
+            }
+            
+            // Mostrar resumen semáforo
+            const semaforoResumen = document.getElementById('semaforo-resumen');
+            let htmlSemaforo = '';
+            
+            for (let i = 1; i <= 3; i++) {
+                const semaforoName = 'semaforo' + i;
+                const respuesta = userData.semaforoRespuestas[semaforoName];
+                const emoji = semaforoEmojis[respuesta];
+                const texto = semaforoTextos[semaforoName];
+                
+                htmlSemaforo += `
+                    <div style="display: flex; align-items: center; padding: 1rem; background-color: #0d1117; border: 1px solid #30363d; border-radius: 6px; margin-bottom: 0.75rem;">
+                        <span style="font-size: 2rem; margin-right: 1rem;">${emoji}</span>
+                        <div>
+                            <div style="font-weight: 600; color: #c9d1d9;">${texto}</div>
+                            <div style="color: #8b949e; font-size: 0.875rem; text-transform: capitalize;">${respuesta}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            semaforoResumen.innerHTML = htmlSemaforo;
+        }
+
+        // ===== ENVIAR EMAIL AUTOMÁTICAMENTE CON EMAILJS =====
+        function enviarEmailAutomatico() {
+            // Preparar texto de preguntas falladas
+            let preguntasFalladasTexto = '';
+            if (userData.preguntasFalladas.length === 0) {
+                preguntasFalladasTexto = '¡Todas las respuestas correctas! ✅';
+            } else {
+                preguntasFalladasTexto = 'Preguntas falladas:\n';
+                userData.preguntasFalladas.forEach(p => {
+                    preguntasFalladasTexto += `- Pregunta ${p.numero}: ${p.pregunta.substring(0, 60)}...\n`;
+                });
+            }
+
+            // Preparar parámetros para EmailJS
+            const templateParams = {
+                nombre_alumno: userData.nombre,
+                email_alumno: userData.email,
+                fecha_inicio: userData.timestamp,
+                fecha_fin: userData.timestampFin,
+                nota: userData.nota,
+                porcentaje: (userData.nota / 10 * 100).toFixed(0),
+                preguntas_falladas: preguntasFalladasTexto,
+                semaforo1: `${semaforoEmojis[userData.semaforoRespuestas.semaforo1]} ${userData.semaforoRespuestas.semaforo1}`,
+                semaforo2: `${semaforoEmojis[userData.semaforoRespuestas.semaforo2]} ${userData.semaforoRespuestas.semaforo2}`,
+                semaforo3: `${semaforoEmojis[userData.semaforoRespuestas.semaforo3]} ${userData.semaforoRespuestas.semaforo3}`
+            };
+
+            // Enviar email usando EmailJS
+            emailjs.send('service_uy9lc9p', 'template_aqayk3j', templateParams)
+                .then(function(response) {
+                    console.log('✅ Email enviado exitosamente', response.status, response.text);
+                    // Actualizar mensaje en pantalla
+                    document.querySelector('.alert-info').innerHTML = `
+                        <strong>✅ Resultados enviados correctamente</strong><br>
+                        Tus resultados han sido enviados automáticamente al tutor.
+                    `;
+                }, function(error) {
+                    console.error('❌ Error al enviar email:', error);
+                    // Mostrar error en pantalla
+                    document.querySelector('.alert-info').innerHTML = `
+                        <strong>⚠️ Hubo un problema al enviar los resultados</strong><br>
+                        Por favor, contacta con el tutor: jfrancisco.docendia2025@gmail.com
+                    `;
+                });
+        }
+
+        // ===== DETECCIÓN DE ABANDONO =====
+        window.addEventListener('beforeunload', function(e) {
+            // Solo enviar email si entró pero NO completó
+            if (hasEnteredPage && !hasCompletedEvaluation && userData.nombre) {
+                enviarEmailAbandono();
+            }
+        });
+
+        function enviarEmailAbandono() {
+            // Preparar parámetros para email de abandono
+            const templateParams = {
+                nombre_alumno: userData.nombre + ' ⚠️ NO COMPLETÓ',
+                email_alumno: userData.email,
+                fecha_inicio: userData.timestamp,
+                fecha_fin: 'ABANDONÓ SIN COMPLETAR',
+                nota: 'N/A',
+                porcentaje: '0',
+                preguntas_falladas: 'El usuario accedió a la evaluación pero la abandonó sin completarla.',
+                semaforo1: 'N/A',
+                semaforo2: 'N/A',
+                semaforo3: 'N/A'
+            };
+
+            // Enviar usando navigator.sendBeacon para asegurar que se envíe incluso al cerrar
+            const data = new FormData();
+            data.append('service_id', 'service_uy9lc9p');
+            data.append('template_id', 'template_aqayk3j');
+            data.append('user_id', 'WGhNZ7yF7NfNg1NP9');
+            data.append('template_params', JSON.stringify(templateParams));
+
+            navigator.sendBeacon('https://api.emailjs.com/api/v1.0/email/send-form', data);
+        }
+
+        // ===== OCULTAR BOTÓN DE ENVIAR EMAIL MANUAL =====
+        // Ya no es necesario el botón manual, el email se envía automáticamente
+        document.getElementById('btn-enviar-email').style.display = 'none';
+
+        // ===== ESTILOS ADICIONALES PARA SEMÁFORO (VÍA JS) =====
+        const style = document.createElement('style');
+        style.textContent = `
+            .semaforo-option label {
+                display: flex;
+                align-items: center;
+                width: 100%;
+            }
+            
+            .semaforo-emoji {
+                font-size: 2rem;
+                margin-right: 1rem;
+            }
+            
+            .semaforo-text {
+                flex: 1;
+            }
+            
+            .semaforo-option:hover .semaforo-emoji {
+                transform: scale(1.1);
+                transition: transform 0.2s ease;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // ===== INICIALIZACIÓN =====
+        console.log('✅ Sistema de evaluación con EmailJS cargado correctamente');
+        console.log('📧 Envío automático activado');
+        console.log('📊 Versión: 2.0 (EmailJS)');
+        console.log('👨‍💻 Desarrollo: Juan Francisco - 2025');
+    </script>
+</body>
+</html>
